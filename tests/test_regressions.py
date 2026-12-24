@@ -245,3 +245,22 @@ def test_rdm_movie_shares_one_scale():
     D = [np.abs(np.subtract.outer(np.arange(6.), np.arange(6.))) * k for k in (1, 2, 3)]
     rsa.rdm_movie(ax, D, [50, 100, 150])
     assert len({a.images[0].get_clim() for a in ax}) == 1 and ax[1].get_title(loc="left") + ax[1].get_title() == "100 ms"
+
+
+def test_brainviz_demo_covers_the_whole_head(tmp_path, monkeypatch):
+    """The demo once used the first 64 names of a dense montage, which left the back of the head empty."""
+    mne = pytest.importorskip("mne")
+    pytest.importorskip("nilearn")
+    import demo_figures as demo
+    seen, draw = [], mne.viz.plot_topomap
+
+    def spy(vals, info, **kw):
+        seen.append((np.array([c["loc"][:2] for c in info["chs"]]), vals))
+        return draw(vals, info, **kw)
+    monkeypatch.setattr(mne.viz, "plot_topomap", spy)
+    monkeypatch.setattr(demo, "OUT", tmp_path)
+    demo.figure_brain()
+    assert len(seen) == 2
+    for pos, vals in seen:
+        quadrants = [np.sum((pos[:, 0] * sx > 0.01) & (pos[:, 1] * sy > 0.01)) for sx in (-1, 1) for sy in (-1, 1)]
+        assert min(quadrants) >= 8 and vals.max() > abs(vals.min())

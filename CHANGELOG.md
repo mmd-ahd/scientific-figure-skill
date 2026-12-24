@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+- Fixed the brain-viz demo: the topomaps used the first 64 names of a dense montage, which left the back of the head empty.
+  They now use a complete 64-channel cap, and the glass brain has a colour scale.
+
 ## 2.0.0 — 2026-12-24
 - New recipe modules: `timecourse`, `sensors`, `encoding`, `rsa`, `behaviour`, `dynamics`, `hero`, `flatmap`, `stats`.
   35 recipes and 4 complete figures in `scripts/gallery.py`, rendered in `examples/recipes/`.

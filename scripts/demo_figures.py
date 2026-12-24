@@ -303,26 +303,25 @@ def figure_brain(name="demo_brainviz"):
     blob = lambda c, s: np.exp(-np.sum((xyz - c) ** 2, 1) / (2 * s ** 2))
     vol = 6 * blob([-40, -70, 5], 8) + 5 * blob([42, -66, 2], 8) - 4 * blob([0, 40, 20], 10)
     stat = image.new_img_like(tpl, vol.reshape(tpl.shape))
-    plotting.plot_glass_brain(stat, axes=ax["a"], figure=fig, display_mode="lzr",
-                              **neuro.nilearn_kwargs("glass", cmap="cmc.vik", plot_abs=False,
-                                                     symmetric_cbar=True, threshold=1.0,
-                                                     colorbar=False))
-    import warnings
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore", FutureWarning)
-        mont = mne.channels.make_standard_montage("standard_1005")
-    names = [n for n in mont.ch_names if n.rstrip("z").rstrip("0123456789") in
-             ("Fp", "AF", "F", "FC", "C", "CP", "P", "PO", "O", "T", "FT", "TP")][:64]
-    info = mne.create_info(names, 250, "eeg")
-    info.set_montage(mont, on_missing="ignore")
-    pos = np.array([info["chs"][i]["loc"][:2] for i in range(len(info.ch_names))])
-    for key, (cx, sgn) in zip("bc", [(-0.03, 1), (0.03, -1)]):
-        vals = sgn * np.exp(-np.sum((pos - [cx, -0.06]) ** 2, 1) / 0.0012) - 0.3 * np.exp(
-            -np.sum((pos - [0, 0.06]) ** 2, 1) / 0.002)
+    # A complete, named cap. Never slice a dense montage (names[:64]): standard_1005 is ordered front to
+    # back, so the first 64 channels leave the back of the head empty.
+    mont = mne.channels.make_standard_montage("biosemi64")
+    info = mne.create_info(mont.ch_names, 250, "eeg")
+    info.set_montage(mont)
+    pos = np.array([ch["loc"][:3] for ch in info["chs"]])  # 3-D: x/y alone pulls the low electrodes inwards
+    bump = lambda ch: np.exp(-np.sum((pos - pos[mont.ch_names.index(ch)]) ** 2, 1) / 0.0025)
+    for key, peak in zip("bc", ("P2", "P1")):  # positive parietal peak, contralateral to the cue
+        vals = bump(peak) - 0.3 * bump("Fz")
         im, _ = mne.viz.plot_topomap(vals, info, axes=ax[key], show=False,
                                      **neuro.mne_topomap_kwargs(vlim=(-1, 1)))
         ax[key].set_title("P300, left cue" if key == "b" else "P300, right cue")
-    sp.slim_colorbar(fig, im, ax["c"], label="z", ticks=[-1, 0, 1])
+    sp.slim_colorbar(fig, im, ax["c"], label="Amplitude (norm.)", ticks=[-1, 0, 1])
+    ax["a"].set_title("fMRI contrast (z)")
+    sp.freeze_layout(fig)  # nilearn places its views from the current axes position, so settle the layout first
+    plotting.plot_glass_brain(stat, axes=ax["a"], figure=fig, display_mode="lzr",
+                              **neuro.nilearn_kwargs("glass", cmap="cmc.vik", plot_abs=False,
+                                                     symmetric_cbar=True, threshold=1.0, vmax=6))
+    sp.waive(fig, "no-colorbar", "nilearn draws the colour scale of panel a itself")
     neuro.normalize_text(fig)   # nilearn's 12-pt L/R annotations -> style sizes
     sp.label_panels(fig, ax)
     return sp.save(fig, OUT / name, formats=("pdf", "png"), target="nature")
