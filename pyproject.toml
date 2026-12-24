@@ -27,7 +27,7 @@ classifiers = [
 
 [project.optional-dependencies]
 color = ["cmcrameri", "cmasher", "colorspacious"]
-stats = ["scipy", "seaborn"]
+stats = ["scipy", "seaborn", "scikit-learn"]
 brain = ["nilearn", "mne"]
 all = ["sciplot-neuro[color,stats,brain]"]
 dev = ["pytest>=8", "ruff"]

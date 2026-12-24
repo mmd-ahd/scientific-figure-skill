@@ -29,7 +29,7 @@ def sp():
     return sciplot
 
 
-OPTIONAL = {"scipy", "mne", "cmcrameri", "cmasher", "colorspacious", "seaborn", "nilearn", "cortex"}
+OPTIONAL = {"scipy", "sklearn", "joblib", "mne", "cmcrameri", "cmasher", "colorspacious", "seaborn", "nilearn", "cortex"}
 
 
 @pytest.hookimpl(wrapper=True)
