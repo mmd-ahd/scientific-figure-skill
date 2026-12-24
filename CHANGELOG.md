@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.0.0 — 2026-12-24
+- New recipe modules: `timecourse`, `sensors`, `encoding`, `rsa`, `behaviour`, `dynamics`, `hero`, `flatmap`, `stats`.
+  35 recipes and 4 complete figures in `scripts/gallery.py`, rendered in `examples/recipes/`.
+- Flatmap colormaps; the palette bank now has 279 palettes.
+- Linter rewritten: findings carry a rule and a severity, and can be waived with a reason. New rules: text overlap and
+  clipping, truncated bars, missing colorbars, legends or insets over data, mismatched limits, maximum strokes, coloured text.
+- **Changed:** `sig_bracket` prints the exact P value; use `style="stars"` for stars. Coloured labels reach 4.5:1 contrast.
+- Fixed: `fmt_p(0)` crash, NaN P shown as "n.s.", `sp.context` theme switching, constant data in rainclouds, column-aligned
+  panel letters (`label_panels(align="column")`), colliding line labels.
+- `SKILL.md` rewritten around the question a panel answers; new references on statistics, recipes and exemplars.
+
 ## 1.0.0 — 2026-10-14
 First public release.
 

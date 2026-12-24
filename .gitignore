@@ -1,12 +1,3 @@
 __pycache__/
-*.py[cod]
-build/
-dist/
-*.egg-info/
-.venv/
-venv/
+*.pyc
 .pytest_cache/
-.ruff_cache/
-/out/
-*.zip
-.DS_Store

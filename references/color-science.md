@@ -7,7 +7,7 @@
 | Few categories, one matters | accent + grey | `sp.highlight(n, idx, accent)` |
 | Ordered levels (contrast %, layer index, time bins) | sequential discrete | `sp.colors("sp.depth", n)`, `ibl.*`, `carbon.purple` |
 | Magnitude ≥ 0 (rates, R², density) | sequential | `cmc.batlow`, `viridis`, `cmc.lajolla`, `mako`, `rocket`, `cmr.ember`; rasters `gray_r` |
-| Signed (Δ, z-score, weights, correlation) | diverging, centred | `cmc.vik`, `RdBu_r`, `sp.icefire`, `sp.teal_plum`, `carbon.purple_teal`; dark-centre: `cmc.berlin`, `cmc.managua`, `cmr.iceburn` |
+| Signed (Δ, z-score, weights, correlation) | diverging, centred | `cmc.vik`, `RdBu_r`, `sp.icefire`, `sp.teal_plum`, `carbon.purple_teal`; dark-centre: `cmc.berlin`, `cmc.managua`, `cmr.iceburn`, `flat.roybig` |
 | Phase, orientation, direction, time-of-day | cyclic | `cmc.romaO`, `cmc.vikO`, `twilight_shifted`, `cmr.infinity` |
 | Many classes (>12, clusters) | categorical-from-map | `cmc.batlowS`, `cmc.hawaiiS`; better: grey-out + highlight |
 | Region identity (mouse brain) | atlas | `allen.ccf` (identity only — never for values) |
@@ -29,7 +29,7 @@ colormap + limits for panels that are compared.
 - Lightness: categorical colours should also differ in lightness so they survive greyscale/photocopy
   (`gray` column in reports); colormaps must be monotone in lightness (sequential) or symmetric (diverging).
 - Contrast: text ≥ 4.5:1 (WCAG AA; Nature asks for > 4.5), large text & essential graphics ≥ 3:1.
-  `sp.color.ensure_contrast(c, bg, 3)` darkens a series colour for its direct label automatically.
+  `sp.label_lines` darkens a series colour to 4.5:1 for its direct label; for Nature targets use black text with a colour key (`text="ink"`).
 
 ## Building new palettes (OKLCH)
 OKLCH (Ottosson 2020) is perceptually uniform: equal ΔL looks equal across hues, unlike HSL. The modern design
@@ -54,7 +54,9 @@ systems (Tailwind v4, Radix, Huetone) are built in it.
 - Grey = non-significant / context / shuffle; black = data / main condition; colour = model or highlighted effect.
 - Rasters: `gray_r` (counts) or `RdBu_r` symmetric (z-scored). Embeddings: colour = behavioural variable with a
   perceptual map (cyclic for angles).
-- fMRI stat maps: diverging centred (`cmc.vik`, `RdBu_r`); nilearn's `cold_hot` only for continuity with older work.
+- fMRI stat maps: volume slices on white → diverging centred (`cmc.vik`, `RdBu_r`); **cortical flatmaps / surfaces →
+  `flat.*` maps + transparent thresholding (`references/flatmap-colormaps.md`)**; nilearn's `cold_hot` and HCP
+  ROY-BIG-BL (`hcp.roy_big_bl`) only for continuity with older work.
 - RDMs: sequential perceptual (`cmc.batlow`, `viridis`, `mako`); the Kriegeskorte "classic" map is not uniform.
 
 ## Sources
@@ -62,3 +64,7 @@ Crameri, Shephard & Heron (2020) Nat Commun 11:5444 · Kovesi (2015) arXiv:1509.
 Okabe & Ito (2008) · Tol (2026 web page; tol-colors 2.2.0) · Petroff (2021) arXiv:2107.02270 · Machado et al. (2009) ·
 Sharma et al. (2005) CIEDE2000 test data (our implementation matches to 1e-4) · Datawrapper blog (Muth) ·
 Ottosson (2020) OKLab.
+
+## Greyscale check of the usual project colours (measured December 2026)
+Vision `#7B1E3A`, word `#1F3B6E` and sentence `#169C94` stay apart under simulated colour blindness, but vision and word are nearly the same
+grey (ΔE 2.3). Label the lines, or vary dash or marker, when they share a panel. `F.balance2d` also relies on hue: add the two 1-D maps.

@@ -11,8 +11,9 @@ DEST="$STAGE/scientific-figure"
 mkdir -p "$DEST"
 cp -r "$ROOT"/SKILL.md "$ROOT"/LICENSE "$ROOT"/THIRD_PARTY.md "$ROOT"/README.md "$ROOT"/pyproject.toml \
       "$ROOT"/scripts "$ROOT"/styles "$ROOT"/references "$ROOT"/assets "$DEST"/
-mkdir -p "$DEST/examples"
+mkdir -p "$DEST/examples/recipes"
 cp "$ROOT"/examples/*.png "$DEST/examples/"      # PNG previews only; PDFs live in the repo
+cp "$ROOT"/examples/recipes/*.png "$DEST/examples/recipes/"
 find "$DEST" -name "__pycache__" -type d -prune -exec rm -rf {} +
 rm -f "$OUT/scientific-figure.zip"
 (cd "$STAGE" && zip -qr "$OUT/scientific-figure.zip" scientific-figure)

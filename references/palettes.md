@@ -260,6 +260,17 @@ Use `sp.palettes.info(name)` for full metadata; images in `assets/palette_galler
 | `ui.flatui` | cat | 10 | light | 4/9/4 | 1 |  | ggsci (Nan Xiao) 'flatui/default' — inspired by the publisher's figures |
 | `ui.flatui_aussie` | cat | 10 | light | 4/4/8 | 1 |  | ggsci (Nan Xiao) 'flatui/aussie' — inspired by the publisher's figures |
 
+## flatmap
+
+| name | kind | n | bg | CVD ΔE | safe_n | mood / best for | source |
+|---|---|---|---|---|---|---|---|
+| `flat.angle` | cyc | 33 | dark | non-mono |  | phase, retinotopy, vivid; cyclic flatmaps: pRF polar angle, phase-encoded delay, preferred orientation/direction | sciplot original; after pycortex Retinotopy_RYBCR, colorcet CET-C2/C6, cmasher infinity |
+| `flat.aurora` | seq | 33 | dark | mono L |  | gradient, cool-to-warm, ordinal; ordinal flatmaps: eccentricity, principal gradient, best-predicting DNN layer, latency | sciplot original; after batlow, viridis, cmasher rainforest (higher chroma at the dark end) |
+| `flat.magma` | seq | 33 | dark | mono L |  | fire, warm, glow, classic; positive magnitude on flatmaps: encoding R², noise ceiling, prediction accuracy, absolute t | matplotlib magma (van der Walt & Smith 2015) cropped to OKLab L 0.20–0.93 and resampled at equal arc length: no near-black start (vanishes on dark curvature), no near-white tip (hides white ROI lines) |
+| `flat.roybig` | div | 33 | dark | sym L |  | dark-center, hcp, classic; signed flatmaps: t/z contrasts, Δ accuracy, correlations (dark centre melts into curvature) | sciplot original; cleaned-up HCP Workbench ROY-BIG-BL / PSYCH-FIXED + cmasher iceburn |
+| `hcp.psych_fixed` | div | 12 | dark | sym L |  | hcp, legacy, reference; exact match to HCP Workbench figures (not perceptually uniform) | HCP Connectome Workbench PaletteFile.cxx |
+| `hcp.roy_big_bl` | div | 17 | dark | sym L |  | hcp, legacy, reference; exact match to HCP Workbench figures (not perceptually uniform) | HCP Connectome Workbench PaletteFile.cxx |
+
 ## semantic mappings (`sp.semantic(name)`)
 
 - `neuro.ei`: excitatory `#D1495B`, inhibitory `#2E6DB4`

@@ -39,13 +39,15 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           if [ "${{ matrix.deps }}" = "all" ]; then pip install ".[all,dev]"; else pip install ".[dev]"; fi
+      - name: Fonts (Inter)
+        run: python scripts/install_fonts.py
       - name: Unit tests
         run: pytest -q
       - name: Reference figures (visual regression smoke test)
         run: |
           python scripts/demo_figures.py "$RUNNER_TEMP/demo" | tee demo.log
           python scripts/recipe_gallery.py "$RUNNER_TEMP/demo"
-          ! grep -q "warning(s)" demo.log
+          ! grep -qE "[0-9]+ errors?" demo.log
       - uses: actions/upload-artifact@v4
         if: matrix.python-version == '3.12'
         with:

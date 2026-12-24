@@ -59,8 +59,8 @@ def save(fig, path, formats=("pdf", "png"), dpi=600, tight=False, transparent=Fa
 def preview(fig, path=None, dpi=200):
     """Write a PNG preview (for Claude to Read/inspect) and return its path."""
     if path is None:
-        import tempfile
-        path = os.path.join(tempfile.gettempdir(), "sciplot_preview.png")
+        import tempfile                 # one file per process: parallel sessions must not collide
+        path = os.path.join(tempfile.gettempdir(), f"sciplot_preview_{os.getpid()}.png")
     fig.savefig(path, dpi=dpi, facecolor=fig.get_facecolor())
     return path
 

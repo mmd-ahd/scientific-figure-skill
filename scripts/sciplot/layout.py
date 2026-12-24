@@ -91,6 +91,9 @@ for _alias, _base in {"nature-neuroscience": "nature-research", "nn": "nature-re
                       "biorxiv": "nature"}.items():
     VENUES[_alias] = VENUES[_base]
 
+#: targets covered by Nature's figure guide (avoid coloured text, gridlines, drop shadows, patterns)
+NATURE_FAMILY = {"nature", "nature-research", "ncomms", "nature-neuroscience", "nn", "nmi", "nhb"}
+
 
 def width_mm(target="nature", width="single") -> float:
     """Figure width in mm for a venue and a named width ('single', 'double', …) or a number."""
@@ -145,14 +148,15 @@ def panel_letters(n, case="lower"):
 
 
 def label_panels(fig, axes, labels=None, target=None, dx_mm=0.0, dy_mm=0.0,
-                 size=None, weight=None, case=None, loc="outside", color=None, **kw):
+                 size=None, weight=None, case=None, loc="outside", color=None, align="panel", **kw):
     """Add panel letters at each axes' top-left corner in the venue style.
 
     axes: dict (from mosaic; keys used as labels if they're single letters) or list.
-    loc='outside' puts the letter left of the y-tick labels (aligned across a column
-    via the tight bbox); 'inside' puts it at the axes corner.
-    Letters are aligned to the axes *tight bbox* left edge so they line up even when
-    y-labels differ.
+    loc='outside' puts the letter at the left edge of the axes *tight bbox* (left of the y-tick
+    labels); 'inside' puts it at the axes corner. Letters of one row share a height.
+    align='panel' uses each panel's own left edge, so letters in one column can differ when
+    y-labels do; align='column' puts all letters of a grid column on the leftmost edge
+    (recommended for new figures).
     """
     spec = VENUES.get(target or getattr(fig, "_sciplot_target", "nature"), VENUES["nature"])
     size = size or spec["label_size"]
@@ -189,11 +193,17 @@ def label_panels(fig, axes, labels=None, target=None, dx_mm=0.0, dy_mm=0.0,
             row = [b for b, _ in items if row_key(b) == row_key(ax)]
             tops[ax] = max(tops[b] for b in row)
     out = []
+    lefts = {ax: inv.transform((ax.get_tightbbox(r).x0, 0))[0] for ax, _ in items}
+    if align == "column":
+        def col_key(a):
+            ss = a.get_subplotspec()
+            return ("x", round(lefts[a], 2)) if ss is None else (id(ss.get_gridspec()), ss.colspan.start)
+        cols = {a: col_key(a) for a, _ in items}
+        lefts = {a: min(v for b, v in lefts.items() if cols[b] == cols[a]) for a in lefts}
     for ax, lab in items:
         if loc == "outside":
-            # left edge of the panel's tight bbox (includes y-label), top of its row
-            tb = ax.get_tightbbox(r)
-            x_fig = inv.transform((tb.x0, tb.y1))[0]
+            # left edge of the panel (or its column), top of its row
+            x_fig = lefts[ax]
             off = ScaledTranslation(dx_mm * MM, dy_mm * MM, fig.dpi_scale_trans)
             t = fig.text(max(x_fig, 0.002), min(tops[ax], 0.998), lab,
                          transform=fig.transFigure + off, ha="left", va="top",
@@ -218,6 +228,25 @@ def _clear_title(fig, ax, letter, renderer, gap_mm=1.2):
     if tb.x0 < lb.x1 and tb.y1 > lb.y0 and tb.y0 < lb.y1:
         shift = (lb.x1 - tb.x0) / fig.dpi + gap_mm * MM
         title.set_transform(title.get_transform() + ScaledTranslation(shift, 0, fig.dpi_scale_trans))
+
+
+def freeze_layout(fig):
+    """Run the layout once, then switch it off, so positions stop moving. Call it after the data
+    panels are finished and before schematic.canvas(), whose mm scale is measured at that moment."""
+    fig.canvas.draw()
+    fig.set_layout_engine("none")
+    return fig
+
+
+def compare(*axes):
+    """Declare that panels are meant to be compared: check.lint() then reports unequal y-limits
+    or colour limits among them. Accepts axes, lists or arrays of axes. Returns the flat list."""
+    flat = []
+    for a in axes:
+        flat += list(getattr(a, "flat", a if isinstance(a, (list, tuple)) else [a]))
+    fig = flat[0].figure
+    fig._sciplot_compare = getattr(fig, "_sciplot_compare", []) + [flat]
+    return flat
 
 
 def align_labels(fig):

@@ -20,7 +20,9 @@ from .palettes import cmap as _cmap
 
 
 def canvas(ax, width_mm=None, height_mm=None):
-    """Make `ax` a mm-scaled blank canvas sized to its physical extent."""
+    """Make `ax` a mm-scaled blank canvas sized to its physical extent *now*. Under constrained
+    layout later content can still resize the axes: finish the data panels first and call
+    `sp.freeze_layout(fig)` before canvas() (check.lint reports a drifted scale)."""
     fig = ax.figure
     fig.canvas.draw_idle()
     bb = ax.get_position()
@@ -31,6 +33,7 @@ def canvas(ax, width_mm=None, height_mm=None):
     ax.set_ylim(0, h)
     ax.set_aspect("equal", adjustable="box")
     ax.set_axis_off()
+    ax._sciplot_canvas_mm = (float(w), float(h))
     return w, h
 
 
@@ -253,6 +256,7 @@ def gradient_box(ax, xy, w, h, c1, c2, radius=1.2, horizontal=True, zorder=2, te
     grad = np.linspace(0, 1, 256)[None, :] if horizontal else np.linspace(0, 1, 256)[:, None]
     im = ax.imshow(grad, extent=(x, x + w, y, y + h), cmap=cm, aspect="auto", zorder=zorder,
                    origin="lower")
+    im._sciplot_decor = True             # not data: no colorbar needed
     clip = FancyBboxPatch((x, y), w, h, boxstyle=f"round,pad=0,rounding_size={radius}",
                           fc="none", ec="none", transform=ax.transData)
     ax.add_patch(clip)

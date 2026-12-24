@@ -33,6 +33,7 @@ Used by every exemplar (IBL, Rastermap, MICrONS, CEBRA) and by Datawrapper/FT/Ec
 ## 4. Label directly
 - Put the series name at the line end in the series colour (`sp.label_lines(ax)`), region acronyms in the region colour,
   legend-as-title. Legends are a last resort; when used: frameless, ordered like the data.
+  **Nature family:** no coloured text. Write the name in black next to a short keyline in the series colour (`text="ink"`).
 - Units in parentheses, sentence case, no redundant labels (shared axes label once).
 - Panel titles left-aligned, regular/medium weight (Rastermap, editorial style), not bold-centred.
 

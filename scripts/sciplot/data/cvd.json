@@ -1126,6 +1126,39 @@
   "cvd_safe": false,
   "safe_n": 2
  },
+ "flat.magma": {
+  "lightness_monotonic": true,
+  "L_range": 0.73,
+  "cvd_safe": true
+ },
+ "flat.roybig": {
+  "lightness_monotonic": false,
+  "L_range": 0.73,
+  "cvd_safe": true,
+  "diverging_ok": true
+ },
+ "flat.angle": {
+  "lightness_monotonic": false,
+  "L_range": 0.22,
+  "cvd_safe": false
+ },
+ "flat.aurora": {
+  "lightness_monotonic": true,
+  "L_range": 0.65,
+  "cvd_safe": true
+ },
+ "hcp.roy_big_bl": {
+  "lightness_monotonic": false,
+  "L_range": 0.97,
+  "cvd_safe": true,
+  "diverging_ok": true
+ },
+ "hcp.psych_fixed": {
+  "lightness_monotonic": false,
+  "L_range": 0.97,
+  "cvd_safe": true,
+  "diverging_ok": true
+ },
  "okabe_ito": {
   "normal": 21.72,
   "deutan": 11.61,

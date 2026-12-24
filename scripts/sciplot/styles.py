@@ -19,6 +19,7 @@ graphical-abstract, web).
 """
 from __future__ import annotations
 
+from contextlib import contextmanager
 from pathlib import Path
 
 import matplotlib as mpl
@@ -165,22 +166,39 @@ def rc(theme="clean", target="nature", font="auto", palette=None, bg=None, scale
 
 def use(theme="clean", target="nature", **kw):
     """Apply a style globally (and register bank colormaps as 'sp.*'). Returns rc dict."""
-    r = rc(theme, target, **kw)
+    r = _full_rc(theme, target, **kw)
     mpl.rcParams.update(r)
-    try:
-        import cmcrameri.cm  # noqa: F401  (registers cmc.*)
-        if theme != "dark":
-            mpl.rcParams["image.cmap"] = "cmc.batlow"
-    except ImportError:
-        pass
-    P.register_all()
-    _CURRENT.update(theme=theme, target=target, **{k: v for k, v in kw.items()})
+    _CURRENT.clear()
+    _CURRENT.update(theme=theme, target=target, **kw)
     return r
 
 
+def _full_rc(theme, target, **kw):
+    r = rc(theme, target, **kw)
+    try:
+        import cmcrameri.cm  # noqa: F401  (registers cmc.*)
+        if theme != "dark":
+            r["image.cmap"] = "cmc.batlow"
+    except ImportError:
+        pass
+    P.register_all()
+    return r
+
+
+@contextmanager
 def context(theme="clean", target="nature", **kw):
-    """Temporary style: `with sp.context('dark', 'slide'): ...`"""
-    return mpl.rc_context(rc(theme, target, **kw))
+    """Temporary style: `with sp.context('dark', 'slide'): ...`. Also switches what
+    theme_colors() and current() report, and restores both on exit."""
+    old = dict(_CURRENT)
+    r = _full_rc(theme, target, **kw)
+    with mpl.rc_context(r):
+        _CURRENT.clear()
+        _CURRENT.update(theme=theme, target=target, **kw)
+        try:
+            yield r
+        finally:
+            _CURRENT.clear()
+            _CURRENT.update(old)
 
 
 _CURRENT: dict = {}

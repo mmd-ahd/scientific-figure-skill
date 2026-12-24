@@ -10,23 +10,33 @@ comes from the active sciplot style. Conventions borrowed from exemplar papers
 """
 from __future__ import annotations
 
+import warnings
+
 import numpy as np
 import matplotlib as mpl
 from matplotlib.collections import LineCollection
 
 from . import color as C
-from .annotate import scale_bar, slim_colorbar
+from .annotate import scale_bar, slim_colorbar, text_mode
 
 
 # ------------------------------------------------------------- time series
 
 def mean_ci(ax, x, Y, color, label=None, ci="sem", alpha=0.22, lw=None, band=True,
-            z=2, **kw):
+            z=2, err=None, tint=False, **kw):
     """Mean line + shaded band. Y: (n_trials, n_time). ci: 'sem' | 'sd' | 95 (bootstrap %).
-    Band uses a pre-mixed tint (not alpha) so overlaps stay clean in vector output."""
-    Y = np.asarray(Y, float)
+    err: half-width (n_time,) computed elsewhere, e.g. stats.within_sem() for paired designs.
+    The band is translucent so overlapping conditions stay visible; tint=True pre-mixes it with the
+    background (opaque: cleaner vectors, but it hides bands underneath)."""
+    Y = np.atleast_2d(np.asarray(Y, float))
     m = np.nanmean(Y, 0)
-    if ci == "sem":
+    if err is None and len(Y) < 2 and band:
+        warnings.warn("mean_ci: n < 2, so no error band is drawn", stacklevel=2)
+        band = False
+        lo = hi = m
+    elif err is not None:
+        lo, hi = m - np.asarray(err, float), m + np.asarray(err, float)
+    elif ci == "sem":
         e = np.nanstd(Y, 0, ddof=1) / np.sqrt(np.sum(np.isfinite(Y), 0))
         lo, hi = m - e, m + e
     elif ci == "sd":
@@ -37,7 +47,11 @@ def mean_ci(ax, x, Y, color, label=None, ci="sem", alpha=0.22, lw=None, band=Tru
         boots = np.array([np.nanmean(Y[rng.integers(0, len(Y), len(Y))], 0) for _ in range(1000)])
         lo, hi = np.nanpercentile(boots, [(100 - ci) / 2, 100 - (100 - ci) / 2], 0)
     if band:
-        ax.fill_between(x, lo, hi, color=color, alpha=alpha, lw=0, zorder=z - 0.5)
+        if tint:
+            bg = C.to_hex(ax.get_facecolor()[:3])
+            ax.fill_between(x, lo, hi, color=C.mix(bg, C.to_hex(C.to_rgb(color)), alpha), lw=0, zorder=z - 0.5)
+        else:
+            ax.fill_between(x, lo, hi, color=color, alpha=alpha, lw=0, zorder=z - 0.5)
     (ln,) = ax.plot(x, m, color=color, lw=lw, label=label, zorder=z, **kw)
     return ln
 
@@ -144,8 +158,9 @@ def activity_heatmap(ax, A, t=None, cmap="gray_r", vmin=None, vmax=None, zscore=
 # ------------------------------------------------------------- representations
 
 def rdm(ax, D, labels=None, cmap="cmc.batlow", vmin=None, vmax=None, groups=None,
-        group_colors=None, triangle=None, gap_lw=0.0, colorbar=False, label_fs=None, **kw):
-    """Representational dissimilarity matrix.
+        group_colors=None, triangle=None, gap_lw=0.0, colorbar=False, label_fs=None,
+        label_text="color", **kw):
+    """Representational dissimilarity matrix. label_text: 'color' | 'ink' | None (by target).
     groups: list of (start, stop, name) blocks -> colored bars on left/top edges.
     triangle: None | 'lower' | 'upper' to mask the redundant half."""
     D = np.array(D, float)
@@ -172,7 +187,8 @@ def rdm(ax, D, labels=None, cmap="cmc.batlow", vmin=None, vmax=None, groups=None
             ax.add_patch(mpl.patches.Rectangle((a - 0.5, -0.5 - 1.6 * w), b - a, w, fc=col,
                                                ec="none", clip_on=False))
             ax.text(-0.5 - 2.2 * w, (a + b) / 2 - 0.5, name, ha="right", va="center",
-                    color=C.ensure_contrast(col, C.to_hex(ax.figure.get_facecolor()[:3]), 3.0),
+                    color=mpl.rcParams["text.color"] if text_mode(label_text) == "ink" else
+                    C.ensure_contrast(C.to_hex(C.to_rgb(col)), C.to_hex(ax.figure.get_facecolor()[:3]), 4.5),
                     fontsize=label_fs, weight="medium")
             if gap_lw:
                 ax.axhline(b - 0.5, color="white", lw=gap_lw)
@@ -288,6 +304,9 @@ def dots_and_summary(ax, groups, colors, labels=None, summary="mean", err="sem",
             ax.plot([i, i], [m - e, m + e], color=C.darken(col, 0.15), lw=lw, zorder=4,
                     solid_capstyle="round")
     if paired:
+        if len({len(g) for g in groups}) > 1:
+            raise ValueError("paired=True needs the same subjects in every group, got sizes "
+                             f"{[len(g) for g in groups]}; mark missing subjects as NaN")
         G = np.array(groups, float)
         for j in range(G.shape[1]):
             ax.plot(range(len(groups)), G[:, j], color=pair_color, lw=0.4, zorder=2)
@@ -318,6 +337,10 @@ def half_violin(ax, data, pos, color, width=0.4, side="right", alpha=0.35, lw=0.
     """One-sided KDE (for raincloud plots: half-violin + jittered dots + box)."""
     d = np.asarray(data, float)
     d = d[np.isfinite(d)]
+    if len(d) < 3 or np.ptp(d) < 1e-12:  # no density to estimate: mark the value(s) instead
+        for v in np.unique(d):
+            ax.plot([pos, pos + (1 if side == "right" else -1) * width * 0.5], [v, v], color=color, lw=lw)
+        return
     ys = np.linspace(d.min(), d.max(), 200)
     v = _kde(d, ys, bw)
     v = v / v.max() * width
@@ -419,16 +442,20 @@ def learning_curves(ax, steps, runs, color, label=None, smooth=None, show_runs=T
 
 def nilearn_kwargs(kind="stat", dark=False, cmap=None, **over):
     """Keyword presets for nilearn.plotting functions.
-    kind: 'stat' (plot_stat_map), 'glass' (plot_glass_brain), 'surf' (plot_surf_stat_map),
-          'connectome' (plot_connectome)."""
+    kind: 'stat' (plot_stat_map), 'glass' (plot_glass_brain), 'surf' (plot_surf_stat_map, signed),
+          'surf_pos' (plot_surf_stat_map, positive), 'connectome' (plot_connectome)."""
     base = dict(black_bg=dark, annotate=True, draw_cross=False, colorbar=True)
     if kind == "stat":
         base.update(cmap=cmap or "cmc.vik", symmetric_cbar=True, dim=-0.3)
     elif kind == "glass":
         base.update(cmap=cmap or "cmr.ember" if not dark else "cmr.ember", plot_abs=False,
                     alpha=0.6, symmetric_cbar=False)
-    elif kind == "surf":
-        base = dict(cmap=cmap or "cmc.vik", bg_on_data=True, darkness=0.5, colorbar=True)
+    elif kind == "surf":       # signed surface/flat maps: dark-centre flat.roybig (see sciplot.flatmap)
+        base = dict(cmap=cmap or "flat.roybig", bg_on_data=True, colorbar=True,
+                    symmetric_cbar=True)
+    elif kind == "surf_pos":   # positive surface/flat maps (R², accuracy): flat.magma
+        base = dict(cmap=cmap or "flat.magma", bg_on_data=True, colorbar=True,
+                    symmetric_cbar=False)
     elif kind == "connectome":
         base = dict(node_size=12, edge_cmap=cmap or "cmc.vik", edge_kwargs=dict(linewidth=0.8),
                     black_bg=dark, colorbar=True, annotate=True)
@@ -475,13 +502,12 @@ def style_mne_figure(fig):
     return fig
 
 
-def pycortex_quickflat_kwargs(**over):
-    """Presets for cortex.quickflat.make_figure (clean flatmap)."""
-    kw = dict(with_curvature=True, curvature_brightness=0.5, curvature_contrast=0.25,
-              with_rois=True, with_labels=False, with_sulci=False, with_colorbar=False,
-              linewidth=1, linecolor=(1, 1, 1), roifill=(0, 0, 0, 0), dpi=300)
-    kw.update(over)
-    return kw
+def pycortex_quickflat_kwargs(theme="mid", **over):
+    """Presets for cortex.quickflat.make_figure (clean flatmap). Delegates to
+    sciplot.flatmap.quickflat_kwargs; prefer flatmap.quickflat(ax, ...) which also draws ROIs without
+    Inkscape and supports transparent thresholding and 2-D maps."""
+    from . import flatmap
+    return flatmap.quickflat_kwargs(theme, **over)
 
 
 def pyvista_theme(dark=False, font="Inter"):

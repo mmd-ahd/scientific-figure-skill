@@ -15,7 +15,9 @@ cached in data/cvd.json; `cvd_claim` records what the source itself says.
 
 Families: accessible · neuro (exemplar papers + semantic) · editorial ·
 design-system · journal · trend · heritage · art · cinema · theme · riso ·
-original (designed here with OKLCH, CVD-tuned).
+original (designed here with OKLCH, CVD-tuned) · flatmap (`flat.*` cortical-flatmap maps built by
+scripts/tools/build_flatmaps.py into data/flatmaps.json, plus faithful `hcp.*` Workbench palettes;
+helpers in sciplot.flatmap).
 """
 from __future__ import annotations
 
@@ -394,6 +396,12 @@ def _imported() -> dict:
 
 
 @lru_cache(None)
+def _flatmaps() -> dict:
+    p = _DATA / "flatmaps.json"
+    return json.loads(p.read_text()) if p.exists() else {}
+
+
+@lru_cache(None)
 def riso_inks() -> dict:
     p = _DATA / "imported.json"
     return json.loads(p.read_text()).get("_riso_inks", {}) if p.exists() else {}
@@ -408,6 +416,7 @@ def _cvd() -> dict:
 def all_palettes() -> dict:
     """Every palette in the bank (originals + imported), name -> spec dict."""
     out = dict(_imported())
+    out.update(_flatmaps())
     out.update(BANK)
     return out
 
@@ -465,6 +474,8 @@ def cmap(name, n=None, reverse=False):
         cols = p["colors"]
         if p["kind"] == "cat" and n is None:
             cm = ListedColormap(cols, name=name)
+        elif "positions" in p:   # faithful external palette (e.g. hcp.*): RGB interpolation at given stops
+            cm = LinearSegmentedColormap.from_list(name, list(zip(p["positions"], cols)), N=256)
         else:
             # smooth: interpolate in OKLab between anchors
             fine = []
@@ -473,7 +484,7 @@ def cmap(name, n=None, reverse=False):
             fine.append(cols[-1])
             cm = LinearSegmentedColormap.from_list(name, fine, N=256)
             if "bad" in p:
-                cm.set_bad(p["bad"])
+                cm = cm.with_extremes(bad=p["bad"])
     else:
         cm = _external_cmap(name)
     if reverse:

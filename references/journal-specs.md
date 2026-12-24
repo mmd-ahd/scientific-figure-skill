@@ -30,6 +30,18 @@ Full sourced notes: `references/research-report.md`.
 - Generative-AI imagery banned (Nature, Cell Press, Science Advances).
 - Image integrity: global adjustments only, applied to controls too; mark splices; keep raw images.
 
+## Changes and additions found in December 2026
+- **Coloured text:** Nature's figure guide asks authors to avoid it and use keylines or keys. Recipes switch to black text plus a colour
+  key for Nature targets, and `lint` notes coloured text there.
+- **Alt text:** Springer Nature expects it for all images; PNAS has published it since volume 123 (AI-drafted, checked by authors at
+  proof). Deliver one or two sentences with every figure.
+- **AI:** Science journals do not allow AI-made or AI-edited illustrative figures without an editor's exception, want AI editing of data
+  visualisations declared (model and version) and AI-written code described in the methods. Nature Portfolio uses a green/amber/red
+  scheme (photorealistic AI images are red). Cell Press: none on research or data images. Tell the user that Claude-written plotting code may need declaring.
+- **Science:** the initial-manuscript page gives widths of 57 / 121 / 184 mm; the presets here keep the 2026 figure guide (90 / 144 / 184).
+  Science Advances 2026: 90 / 184 mm, 8 pt text (minimum 6), lines ≥ 0.28 pt. Check the page for your submission stage.
+- No separate rules were found for Nature Neuroscience or Neuron. Most pages are undated.
+
 ## Export recipe per venue
 | Venue | `sp.save(..., formats=)` | Notes |
 |---|---|---|

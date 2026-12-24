@@ -10,8 +10,8 @@ authors:
   - family-names: Ahadzadeh
     given-names: Mohammad
     affiliation: "School of Cognitive Sciences, Institute for Research in Fundamental Sciences (IPM)"
-version: 1.0.0
-date-released: 2026-10-14
+version: 2.0.0
+date-released: 2026-12-24
 license: MIT
 repository-code: "https://github.com/mmd-ahd/scientific-figure-skill"
 keywords:

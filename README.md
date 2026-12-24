@@ -6,7 +6,7 @@
 ![matplotlib](https://img.shields.io/badge/matplotlib-%E2%89%A53.7-11557c)
 
 A **Claude skill** and a **standalone Python library (`sciplot`)** for making journal-ready figures:
-exact Nature / Cell / Science / eLife / PNAS / JNeurosci / PLOS / NeurIPS / ICML layouts, a 197-palette colour
+exact Nature / Cell / Science / eLife / PNAS / JNeurosci / PLOS / NeurIPS / ICML layouts, a 279-palette colour
 bank measured for colour-vision deficiency, six visual themes, ready-made comp-neuro and NeuroAI panels
 (rasters, PSTHs, RDMs, latent trajectories, embeddings, model–brain layer profiles, rainclouds, connectivity,
 learning curves, schematics), brain-viz presets for nilearn / MNE / pycortex / PyVista, and a **linter** that checks
@@ -101,7 +101,7 @@ ax["A"].set(xlabel="Time from onset (s)", ylabel="Firing rate (Hz)")
 
 neuro.dots_and_summary(ax["B"], [rng.normal(.55, .08, 12), rng.normal(.7, .08, 12)],
                        [tc["context"], pal[0]], labels=["Ctrl", "Opto"])
-sp.sig_bracket(ax["B"], 0, 1, y=0.9, text=0.004)                  # P value → stars
+sp.sig_bracket(ax["B"], 0, 1, y=0.9, text=0.004)                  # exact P value
 ax["B"].set_ylabel("Decoding accuracy")
 
 sp.label_panels(fig, ax)                                           # a, b in Nature style
@@ -118,6 +118,19 @@ Without installing anything, the matching style files also work in plain matplot
 |---|---|
 | **Every panel recipe** ([`recipe_gallery.py`](scripts/recipe_gallery.py)) ![](examples/recipe_gallery.png) | **NeurIPS editorial** ![](examples/demo_neurips_editorial.png) **Brain-viz presets (nilearn + MNE)** ![](examples/demo_brainviz.png) |
 | **Dark talk slide** ![](examples/demo_slide_dark.png) | **Graphical abstract** (Cell 1200 px) ![](examples/demo_graphical_abstract.png) |
+
+**New in 2.0:** 35 NeuroAI recipes and 4 complete figures ([`gallery.py`](scripts/gallery.py), synthetic data;
+options in [references/recipes.md](references/recipes.md)). Most need `scipy`; sensor plots need `mne`.
+
+![Contact sheet of the 2.0 recipes](examples/recipes/_contact_sheet.png)
+
+| Topic | Module |
+|---|---|
+| Time courses, cluster bars, latencies, temporal generalisation | `sciplot.timecourse`, `sciplot.sensors` |
+| ROI forests, variance partitions, layer maps, model zoos, scaling | `sciplot.encoding`, `sciplot.flatmap` |
+| RSA model comparison, RDMs, MDS with stimuli | `sciplot.rsa` |
+| Occlusion and masking curves, paired changes, specification curves | `sciplot.behaviour` |
+| Flow fields, landscapes, activation stacks, stimulus rasters | `sciplot.dynamics`, `sciplot.hero` |
 
 Panel recipes in `sciplot.neuro`:
 
@@ -163,7 +176,7 @@ change, so check the current author instructions before you submit.
 ![The six themes](examples/themes.png)
 
 ## Colour
-- **197 palettes** (152 categorical, 27 sequential, 17 diverging) from Okabe–Ito, Paul Tol, Crameri, IBM Carbon,
+- **279 palettes** (categorical, sequential, diverging and cyclic) from Okabe–Ito, Paul Tol, Crameri, IBM Carbon,
   journal styles, editorial newsrooms, art and cinema, plus 21 originals (`sp.*`) tuned in OKLCH.
   Each palette has its CVD ΔE2000 measured and a `safe_n`, the number of colours that stay distinct for
   deutan/protan/tritan viewers.
@@ -181,7 +194,8 @@ change, so check the current author instructions before you submit.
 - text below or above the venue's size range, and low-contrast text
 - lines and spines thinner than the venue's minimum stroke
 - categorical colours that become indistinguishable under simulated CVD, and more than 8 hues
-- rainbow colormaps (`jet`, `rainbow`, `hsv`, …)
+- rainbow colormaps (`jet`, `rainbow`, `hsv`, …) and missing colorbars
+- overlapping or clipped text, legends and insets over data, truncated bars, mismatched limits between compared panels
 - the font actually rendered, including Arial-only venues rendered in another font and silent DejaVu fallbacks
 
 `save()` always writes TrueType (Type 42) fonts in PDF and live `<text>` in SVG, and never uses
@@ -235,7 +249,7 @@ If this helps your paper or talk, please cite it (GitHub's "Cite this repository
   author  = {Ahadzadeh, Mohammad},
   title   = {scientific-figure: publication-grade figures for computational neuroscience and NeuroAI},
   year    = {2026},
-  version = {1.0.0},
+  version = {2.0.0},
   url     = {https://github.com/mmd-ahd/scientific-figure-skill}
 }
 ```

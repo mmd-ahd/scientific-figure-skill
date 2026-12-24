@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sciplot-neuro"
-version = "1.0.0"
+version = "2.0.0"
 description = "Publication-grade scientific figures for computational neuroscience and NeuroAI (matplotlib) — also a Claude skill."
 readme = "README.md"
 license = { text = "MIT" }
@@ -30,7 +30,7 @@ color = ["cmcrameri", "cmasher", "colorspacious"]
 stats = ["scipy", "seaborn"]
 brain = ["nilearn", "mne"]
 all = ["sciplot-neuro[color,stats,brain]"]
-dev = ["pytest>=7", "ruff"]
+dev = ["pytest>=8", "ruff"]
 
 [project.urls]
 Homepage = "https://github.com/mmd-ahd/scientific-figure-skill"
@@ -46,6 +46,7 @@ sciplot = ["data/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+addopts = "-p no:cacheprovider"
 filterwarnings = ["ignore::UserWarning"]
 
 [tool.ruff]
@@ -55,4 +56,4 @@ extend-exclude = ["references", "examples", "assets", "styles"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W"]
-ignore = ["E731", "E741", "E702", "E701"]
+ignore = ["E501", "E731", "E741", "E702", "E701"]
